@@ -1,0 +1,86 @@
+# Automation Training
+
+A structured, hands-on portfolio documenting my transition from manual and AI/ML QA into code-based test automation — built phase by phase, with working tests at every stage.
+
+## About
+
+I'm a Software Test Engineer with 7+ years of QA experience, including functional, regression, exploratory, and negative testing, plus AI/ML model validation in a fintech environment. I'm an ACCELQ Certified Automation Engineer & Expert and SpecFlow Certified.
+
+This repository is where I built out hands-on, code-based automation skills to complement that background. It's organized as a progression — each phase builds on the last, from language fundamentals through full Page Object Model frameworks and API automation. Every phase contains tests that run.
+
+## Repository structure
+
+| Phase | Focus | What it demonstrates |
+|-------|-------|----------------------|
+| **phase1-python** | Python & pytest foundations | Core syntax, OOP/classes, pytest fixtures, `parametrize`, and external JSON test data |
+| **phase2-playwright** | Playwright (Python) | Page Object Model architecture, locators, auto-wait, data-driven tests, and end-to-end flows (login, cart, checkout) against SauceDemo |
+| **phase3-selenium** | Selenium (Python) + WebdriverIO (JS) | Selenium POM with explicit waits and `WebDriverWait`, plus a WebdriverIO variant in JavaScript |
+| **phase4-api** | API automation | REST validation with `requests` — status codes, response bodies, schema validation, and data-driven API tests |
+
+Each phase is self-contained, with its own `pytest.ini`, `conftest.py`, and test data, so tests are run from within the phase folder.
+
+## Tech stack
+
+- **Languages:** Python (primary), JavaScript
+- **UI automation:** Playwright, Selenium WebDriver, WebdriverIO
+- **API automation:** requests, jsonschema
+- **Test framework:** pytest (fixtures, parametrize, conftest, HTML reporting)
+- **Architecture:** Page Object Model (POM)
+- **Tooling:** Git, GitHub, virtual environments
+
+## Getting started
+
+Clone the repo and set up a virtual environment:
+
+```bash
+git clone https://github.com/RJEsbenshadePro/automation-training.git
+cd automation-training
+python -m venv .venv
+```
+
+Activate the environment:
+
+```bash
+# Windows (PowerShell)
+.venv\Scripts\activate
+
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Install dependencies and the Playwright browsers:
+
+```bash
+pip install -r requirements.txt
+playwright install
+```
+
+## Running the tests
+
+Tests are run per phase, from inside the relevant phase folder:
+
+```bash
+cd phase2-playwright
+pytest
+```
+
+To watch the browser drive the UI live:
+
+```bash
+pytest --headed --slowmo 500
+```
+
+To generate an HTML report:
+
+```bash
+pytest --html=report.html --self-contained-html
+```
+
+## In progress
+
+- **Phase 5 — CI/CD:** running these suites in GitHub Actions on every push, with test reports published as artifacts.
+
+## Contact
+
+**RJ Esbenshade** — Software Test Engineer
+rjesbenshade@gmail.com · [LinkedIn](https://linkedin.com/in/rjesbenshade) · [GitHub](https://github.com/RJEsbenshadePro)
