@@ -1,4 +1,25 @@
+@'
+# Virtual environments
 .venv/
-.pytest_cache/
+venv/
+
+# Python caches
 __pycache__/
 *.pyc
+
+# Test artifacts and reports
+.pytest_cache/
+report.html
+*_report.html
+playwright-report/
+test-results/
+allure-results/
+allure-report/
+
+# Node (WebdriverIO)
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+'@ | Set-Content .gitignore
