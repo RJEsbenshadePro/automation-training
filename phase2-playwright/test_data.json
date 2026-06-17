@@ -1,0 +1,19 @@
+{
+  "valid_users": [
+    {"username": "standard_user", "password": "secret_sauce"},
+    {"username": "problem_user", "password": "secret_sauce"},
+    {"username": "performance_glitch_user", "password": "secret_sauce"}
+  ],
+  "invalid_users": [
+    {"username": "locked_out_user", "password": "secret_sauce", "error": "Sorry, this user has been locked out"},
+    {"username": "wrong_user", "password": "wrong_pass", "error": "Username and password do not match"},
+    {"username": "", "password": "secret_sauce", "error": "Username is required"},
+    {"username": "standard_user", "password": "", "error": "Password is required"}
+  ],
+  "sort_options": [
+    {"option": "az", "label": "Name A to Z"},
+    {"option": "za", "label": "Name Z to A"},
+    {"option": "lohi", "label": "Price Low to High"},
+    {"option": "hilo", "label": "Price High to Low"}
+  ]
+}
