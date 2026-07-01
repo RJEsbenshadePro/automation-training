@@ -10,6 +10,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: phase4-api
 
     steps:
       - name: Checkout code
@@ -33,4 +36,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-report
-          path: test-results/report.html
+          path: phase4-api/test-results/report.html
