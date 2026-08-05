@@ -11,6 +11,12 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
+  // CI hardening. These tests drive the live SauceDemo site, so external flake
+  // is the main thing that breaks a build here - retry rather than fail.
+  // forbidOnly stops a stray test.only() from silently passing CI.
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 2 : undefined,
   reporter: [
     ['list'],
     [
