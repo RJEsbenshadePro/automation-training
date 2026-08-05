@@ -1,0 +1,47 @@
+import { test, expect } from '../fixtures';
+
+// Port of phase2-playwright/test_cart.py
+
+test('add item and view cart', async ({ inventoryPage }) => {
+  // Get the name of the first item before adding
+  const firstItemName = await inventoryPage.itemNames.first().textContent();
+
+  // Add it to cart and navigate to cart
+  await inventoryPage.addFirstItemToCart();
+  const cart = await inventoryPage.goToCart();
+
+  // Verify it arrived in the cart
+  expect(await cart.getItemCount()).toBe(1);
+  expect(await cart.getItemNames()).toContain(firstItemName);
+});
+
+test('cart is empty by default', async ({ inventoryPage }) => {
+  const cart = await inventoryPage.goToCart();
+  expect(await cart.getItemCount()).toBe(0);
+});
+
+test('remove item from cart', async ({ inventoryPage }) => {
+  await inventoryPage.addFirstItemToCart();
+  const cart = await inventoryPage.goToCart();
+  expect(await cart.getItemCount()).toBe(1);
+  await cart.removeFirstItem();
+  expect(await cart.getItemCount()).toBe(0);
+});
+
+test('add multiple items to cart', async ({ inventoryPage }) => {
+  // Add first two items
+  await inventoryPage.addToCartButtons.nth(0).click();
+  await inventoryPage.addToCartButtons.nth(1).click();
+  expect(await inventoryPage.getCartCount()).toBe('2');
+  const cart = await inventoryPage.goToCart();
+  expect(await cart.getItemCount()).toBe(2);
+});
+
+test('checkout button navigates', async ({ inventoryPage }) => {
+  await inventoryPage.addFirstItemToCart();
+  const cart = await inventoryPage.goToCart();
+  await cart.proceedToCheckout();
+  await expect(inventoryPage.page).toHaveURL(
+    'https://www.saucedemo.com/checkout-step-one.html'
+  );
+});
