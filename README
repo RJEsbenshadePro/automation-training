@@ -19,14 +19,29 @@ This repository is where I built out hands-on, code-based automation skills to c
 
 Each phase is self-contained, with its own `pytest.ini`, `conftest.py`, and test data, so tests are run from within the phase folder.
 
+### TypeScript track
+
+The same suites, ported to TypeScript on Playwright Test — the same tests and the same
+coverage, expressed in a second language and a second runner.
+
+| Phase | Ported from | What it demonstrates |
+|-------|-------------|----------------------|
+| **phase1-typescript** | `phase1-python` | TypeScript fundamentals, typed fixtures via `test.extend`, loop-based parametrization, typed JSON imports |
+| **phase2-playwright-ts** | `phase2-playwright` | The same POM architecture in async/await TypeScript, with tracing and reporting moved into config |
+| **phase4-api-ts** | `phase4-api` | REST validation with Playwright's `APIRequestContext` and `ajv` schema validation |
+
+Each TypeScript phase is self-contained too, with its own `package.json`, `tsconfig.json`,
+and `playwright.config.ts`. Every folder's README includes a table mapping the pytest
+concepts to their Playwright Test equivalents.
+
 ## Tech stack
 
-- **Languages:** Python (primary), JavaScript
+- **Languages:** Python (primary), TypeScript, JavaScript
 - **UI automation:** Playwright, Selenium WebDriver, WebdriverIO
-- **API automation:** requests, jsonschema
-- **Test framework:** pytest (fixtures, parametrize, conftest, HTML reporting)
+- **API automation:** requests, jsonschema, Playwright `APIRequestContext`, ajv
+- **Test frameworks:** pytest (fixtures, parametrize, conftest, HTML reporting), Playwright Test
 - **Architecture:** Page Object Model (POM)
-- **Tooling:** Git, GitHub, virtual environments
+- **Tooling:** Git, GitHub, virtual environments, npm
 
 ## Getting started
 
@@ -75,6 +90,25 @@ To generate an HTML report:
 ```bash
 pytest --html=report.html --self-contained-html
 ```
+
+### TypeScript phases
+
+The TypeScript suites run the same way — from inside the relevant phase folder:
+
+```bash
+cd phase2-playwright-ts
+npm install
+npm test
+```
+
+The UI phase also needs its browser build, which is separate from the one the Python
+suites use:
+
+```bash
+npx playwright install chromium
+```
+
+Phases 1 and 4 are browser-free and need only `npm install`.
 
 ## In progress
 
