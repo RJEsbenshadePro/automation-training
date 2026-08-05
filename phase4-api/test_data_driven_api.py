@@ -1,12 +1,16 @@
 import pytest
 import requests
 import json
+from pathlib import Path
 from jsonschema import validate
 from schemas import POST_SCHEMA, USER_SCHEMA
 
 BASE_URL = "https://jsonplaceholder.typicode.com"
 
-with open("test_data.json", "r") as f:
+# Resolved relative to this file, not the working directory, so the suite runs
+# from anywhere - not just from inside the phase folder.
+DATA_FILE = Path(__file__).parent / "test_data.json"
+with DATA_FILE.open("r") as f:
     data = json.load(f)
 
 

@@ -12,7 +12,7 @@ class CartPage:
         self.remove_buttons = page.locator("[data-test^='remove']")
 
     def navigate(self):
-        self.page.goto("htpps://www.saucedemo/cart.html")
+        self.page.goto("https://www.saucedemo.com/cart.html")
 
     def get_item_count(self):
         return self.cart_items.count()

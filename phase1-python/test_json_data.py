@@ -1,13 +1,17 @@
 import pytest
 import json
+from pathlib import Path
 
 # --- Load the JSON file once at the top ---
-with open("test_data.json", "r") as f:
+# Resolved relative to this file, not the working directory, so the suite runs
+# from anywhere - not just from inside the phase folder.
+DATA_FILE = Path(__file__).parent / "test_data.json"
+with DATA_FILE.open("r") as f:
     test_data = json.load(f)
 
 
 # --- Test that all active users have a username ---
-def test_active_useres_have_usernames():
+def test_active_users_have_usernames():
     active_users = [u for u in test_data["users"] if u["active"]]
     for user in active_users:
         assert len(user["username"]) > 0
