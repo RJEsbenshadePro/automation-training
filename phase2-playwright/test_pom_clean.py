@@ -1,7 +1,7 @@
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
 
-# --- Login page texts ---
+# --- Login page tests ---
 def test_failed_login_shows_error(login_page: LoginPage):
     login_page.login("wrong_user", "wrong_pass")
     error = login_page.get_error_message()

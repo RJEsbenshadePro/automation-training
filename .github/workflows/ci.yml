@@ -1,0 +1,156 @@
+name: CI
+
+# Replaces the earlier api-test.yml and playwright-tests.yml. Both Python and
+# TypeScript tracks run from this one pipeline so there is a single status check
+# and no phase runs twice.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+# A new push supersedes an in-flight run on the same ref. Without this, two
+# pushes in quick succession both drive the live SauceDemo site at once.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Retries absorb flake from the live external sites these suites depend on
+  # (saucedemo.com, jsonplaceholder.typicode.com). Applied on the command line
+  # rather than in pytest.ini so local runs stay strict.
+  PYTEST_RETRIES: "--reruns 2 --reruns-delay 2"
+
+jobs:
+  python:
+    name: "Python: ${{ matrix.phase }}"
+    runs-on: ubuntu-latest
+    strategy:
+      # One failing phase shouldn't hide results for the others.
+      fail-fast: false
+      matrix:
+        include:
+          # report_path differs per phase: phase4 writes to reports/ to avoid
+          # pytest-playwright clearing test-results/ mid-run. phase1 has no
+          # pytest.ini and produces no report at all.
+          - phase: phase1-python
+            browsers: false
+            report_path: test-results
+          - phase: phase2-playwright
+            browsers: true
+            report_path: test-results
+          - phase: phase4-api
+            browsers: false
+            report_path: reports
+    defaults:
+      run:
+        working-directory: ${{ matrix.phase }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        # The repo's pinned requirements.txt, so CI and local resolve to the
+        # same versions. The previous workflows installed unpinned packages,
+        # which meant a new pytest release could break the build unannounced.
+        run: pip install -r ../requirements.txt
+
+      - name: Install Playwright browsers
+        if: matrix.browsers
+        run: playwright install --with-deps chromium
+
+      - name: Run tests
+        run: pytest -v $PYTEST_RETRIES
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-${{ matrix.phase }}-report
+          path: ${{ matrix.phase }}/${{ matrix.report_path }}/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  typescript:
+    name: "TypeScript: ${{ matrix.phase }}"
+    # Runs after the Python track rather than alongside it, so the two phase-2
+    # suites never drive SauceDemo concurrently.
+    needs: python
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phase: phase1-typescript
+            browsers: false
+          - phase: phase2-playwright-ts
+            browsers: true
+          - phase: phase4-api-ts
+            browsers: false
+    defaults:
+      run:
+        working-directory: ${{ matrix.phase }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ${{ matrix.phase }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        # Catches type errors even when every test happens to pass.
+        run: npm run typecheck
+
+      - name: Install Playwright browsers
+        if: matrix.browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run tests
+        run: npm test
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: typescript-${{ matrix.phase }}-report
+          path: ${{ matrix.phase }}/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  # Single check to require on the branch, rather than six separate ones.
+  # Needed because fail-fast is off: without this, a failed matrix leg can be
+  # missed if only the overall workflow conclusion is watched.
+  status:
+    name: All tests passed
+    if: always()
+    needs: [python, typescript]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify both tracks succeeded
+        run: |
+          echo "Python track:     ${{ needs.python.result }}"
+          echo "TypeScript track: ${{ needs.typescript.result }}"
+          if [ "${{ needs.python.result }}" != "success" ] || \
+             [ "${{ needs.typescript.result }}" != "success" ]; then
+            echo "::error::One or more test suites failed."
+            exit 1
+          fi
+          echo "All suites passed."

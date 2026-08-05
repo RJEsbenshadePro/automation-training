@@ -19,14 +19,29 @@ This repository is where I built out hands-on, code-based automation skills to c
 
 Each phase is self-contained, with its own `pytest.ini`, `conftest.py`, and test data, so tests are run from within the phase folder.
 
+### TypeScript track
+
+The same suites, ported to TypeScript on Playwright Test — the same tests and the same
+coverage, expressed in a second language and a second runner.
+
+| Phase | Ported from | What it demonstrates |
+|-------|-------------|----------------------|
+| **phase1-typescript** | `phase1-python` | TypeScript fundamentals, typed fixtures via `test.extend`, loop-based parametrization, typed JSON imports |
+| **phase2-playwright-ts** | `phase2-playwright` | The same POM architecture in async/await TypeScript, with tracing and reporting moved into config |
+| **phase4-api-ts** | `phase4-api` | REST validation with Playwright's `APIRequestContext` and `ajv` schema validation |
+
+Each TypeScript phase is self-contained too, with its own `package.json`, `tsconfig.json`,
+and `playwright.config.ts`. Every folder's README includes a table mapping the pytest
+concepts to their Playwright Test equivalents.
+
 ## Tech stack
 
-- **Languages:** Python (primary), JavaScript
+- **Languages:** Python (primary), TypeScript, JavaScript
 - **UI automation:** Playwright, Selenium WebDriver, WebdriverIO
-- **API automation:** requests, jsonschema
-- **Test framework:** pytest (fixtures, parametrize, conftest, HTML reporting)
+- **API automation:** requests, jsonschema, Playwright `APIRequestContext`, ajv
+- **Test frameworks:** pytest (fixtures, parametrize, conftest, HTML reporting), Playwright Test
 - **Architecture:** Page Object Model (POM)
-- **Tooling:** Git, GitHub, virtual environments
+- **Tooling:** Git, GitHub, virtual environments, npm
 
 ## Getting started
 
@@ -76,9 +91,66 @@ To generate an HTML report:
 pytest --html=report.html --self-contained-html
 ```
 
+### TypeScript phases
+
+The TypeScript suites run the same way — from inside the relevant phase folder:
+
+```bash
+cd phase2-playwright-ts
+npm install
+npm test
+```
+
+The UI phase also needs its browser build, which is separate from the one the Python
+suites use:
+
+```bash
+npx playwright install chromium
+```
+
+Phases 1 and 4 are browser-free and need only `npm install`.
+
+### Everything at once
+
+To run both tracks back-to-back — Python first, then TypeScript — with a single summary
+at the end:
+
+```bash
+./run-all-tests.sh
+```
+
+It installs missing npm dependencies as it goes, typechecks each TypeScript phase before
+running it, and exits non-zero if any suite fails. Useful flags:
+
+```bash
+./run-all-tests.sh --quick
+```
+
+`--quick` skips the two browser-driven phases; `--python` and `--typescript` limit the run
+to one track. This is the local mirror of what CI does on every push.
+
+## Phase 5 — CI/CD
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs all six suites on every push and
+pull request to `main`, and on manual dispatch.
+
+- **Python track** runs first — phases 1, 2, and 4 in parallel.
+- **TypeScript track** runs after it, so the two phase-2 suites never drive SauceDemo
+  at the same time.
+- Each phase uploads its HTML report as a build artifact, retained for 30 days.
+- A final **All tests passed** check aggregates the six jobs into one status to require
+  on the branch.
+
+Because these suites depend on live external services (SauceDemo, JSONPlaceholder), CI
+retries failures twice before giving up, and a new push cancels any in-flight run on the
+same branch.
+
+Phase 3 is not in CI: it drives a non-headless Firefox, which needs a display the runners
+don't have.
+
 ## In progress
 
-- **Phase 5 — CI/CD:** running these suites in GitHub Actions on every push, with test reports published as artifacts.
+- **Phase 3 in CI:** running the Selenium suite headless so it can join the pipeline.
 
 ## Contact
 

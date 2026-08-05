@@ -1,11 +1,15 @@
 import pytest
 import json
+from pathlib import Path
 from playwright.sync_api import Page
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
 
-# Load test data once at the top
-with open("test_data.json", "r") as f:
+# Load test data once at the top.
+# Resolved relative to this file, not the working directory, so the suite runs
+# from anywhere - not just from inside the phase folder.
+DATA_FILE = Path(__file__).parent / "test_data.json"
+with DATA_FILE.open("r") as f:
     data = json.load(f)
 
 # --- Parametrize valid logins ---
@@ -17,9 +21,9 @@ def test_valid_users_can_login(page: Page, user):
     page.wait_for_url("**/inventory.html")
     assert "inventory" in page.url
 
-# --- Parmetrize invalid logins ---
+# --- Parametrize invalid logins ---
 @pytest.mark.parametrize("user", data["invalid_users"])
-def test_invalid_users_See_errors(page: Page, user):
+def test_invalid_users_see_errors(page: Page, user):
     login = LoginPage(page)
     login.navigate()
     login.login(user["username"], user["password"])

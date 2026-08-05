@@ -11,7 +11,7 @@ BASE_URL = "https://jsonplaceholder.typicode.com"
 def test_single_post_schema():
     response = requests.get(f"{BASE_URL}/posts/1")
     assert response.status_code == 200
-    # validate() throws an enception if schema doesn't match
+    # validate() throws an exception if schema doesn't match
     validate(instance=response.json(), schema=POST_SCHEMA)
 
 def test_all_posts_match_schema():
@@ -31,7 +31,7 @@ def test_user_schema():
     assert response.status_code == 200
     validate(instance=response.json(), schema=USER_SCHEMA)
 
-# --- Parametized API tests ---
+# --- Parametrized API tests ---
 
 @pytest.mark.parametrize("post_id", [1, 2, 3, 4, 5])
 def test_multiple_posts_schema(post_id):

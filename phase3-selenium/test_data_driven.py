@@ -1,9 +1,13 @@
 import pytest
 import json
+from pathlib import Path
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
 
-with open("test_data.json", "r") as f:
+# Resolved relative to this file, not the working directory, so the suite runs
+# from anywhere - not just from inside the phase folder.
+DATA_FILE = Path(__file__).parent / "test_data.json"
+with DATA_FILE.open("r") as f:
     data = json.load(f)
 
 @pytest.mark.parametrize("user", data["valid_users"])
