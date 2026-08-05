@@ -70,19 +70,19 @@ def test_updated_post():
 def test_delete_post():
     response = requests.delete(f"{BASE_URL}/posts/1")
 
-    # 200 OK is what JSONPlaceholder return for DELETE
+    # 200 OK is what JSONPlaceholder returns for DELETE
     assert response.status_code == 200
 
-def test_get_nonexsistent_post():
-    reponse = requests.get(f"{BASE_URL}/posts/99999")
+def test_get_nonexistent_post():
+    response = requests.get(f"{BASE_URL}/posts/99999")
 
-    # This is a negitive test - we expect a 404
-    assert reponse.status_code == 404
+    # This is a negative test - we expect a 404
+    assert response.status_code == 404
 
 def test_response_headers():
     response = requests.get(f"{BASE_URL}/posts/1")
 
-    # Verify content type in JSON
+    # Verify content type is JSON
     assert "application/json" in response.headers["Content-Type"]
 
 def test_response_time():

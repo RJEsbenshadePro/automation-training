@@ -10,14 +10,14 @@ def test_successful_login(page: Page):
     page.wait_for_url("**/inventory.html")
     assert "inventory" in page.url
 
-def test_failed_login_shows_erorr(page: Page):
+def test_failed_login_shows_error(page: Page):
     login = LoginPage(page)
     login.navigate()
     login.login("wrong_user", "wrong_pass")
     error = login.get_error_message()
     assert "Username and password do not match" in error
 
-def test_inventorry_loads_correctly(page: Page):
+def test_inventory_loads_correctly(page: Page):
     login = LoginPage(page)
     login.navigate()
     login.login("standard_user", "secret_sauce")

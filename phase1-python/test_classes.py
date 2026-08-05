@@ -34,6 +34,6 @@ def test_deactivate_user():
     user.deactivate()
     assert user.active is False
 
-def test_display_ouput():
+def test_display_output():
     user = UserAccount("rj_admin", "admin")
     assert user.display() == "rj_admin | admin | Active"

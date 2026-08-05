@@ -2,7 +2,7 @@ import pytest
 import requests
 
 def test_create_and_retrieve_post(api_session, base_url):
-    """Create a post then immediatley retrieve it - chained requests."""
+    """Create a post then immediately retrieve it - chained requests."""
 
     # Step 1 - Create a post
     new_post = {
@@ -13,13 +13,17 @@ def test_create_and_retrieve_post(api_session, base_url):
     create_response = api_session.post(f"{base_url}/posts", json=new_post)
     assert create_response.status_code == 201
     create_id = create_response.json()["id"]
+    assert create_id is not None
 
-    # Step 2 - Use the ID from step 1 to retrieve it
+    # Step 2 - Retrieve a post.
+    # JSONPlaceholder is a fake API: it reports 201 for the create above but
+    # never actually persists the row, so GET /posts/{create_id} would 404.
+    # A known existing ID is used instead.
     get_response = api_session.get(f"{base_url}/posts/1")
     assert get_response.status_code == 200
 
 def test_create_update_delete(api_session, base_url):
-    """Full lufecycle test - create, update, then delete."""
+    """Full lifecycle test - create, update, then delete."""
 
     # Create
     create_response = api_session.post(f"{base_url}/posts", json={
@@ -53,7 +57,7 @@ def test_get_posts_for_user(api_session, base_url):
     assert all(post["userId"] == 1 for post in posts)
 
 def test_use_sample_post_fixture(sample_post, api_session, base_url):
-    """Use the sample_post fixture - post already exsists when test starts."""
+    """Use the sample_post fixture - post already exists when test starts."""
     post_id = sample_post["id"]
 
     # Verify the fixture created a real post
@@ -68,7 +72,7 @@ def test_use_sample_post_fixture(sample_post, api_session, base_url):
     assert patch_response.status_code == 200
 
 def test_get_comments_for_post(api_session, base_url):
-    """Test a nested resource - comments belonging to post."""
+    """Test a nested resource - comments belonging to a post."""
     response = api_session.get(f"{base_url}/posts/1/comments")
     assert response.status_code == 200
     comments = response.json()
