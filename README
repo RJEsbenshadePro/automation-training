@@ -110,9 +110,47 @@ npx playwright install chromium
 
 Phases 1 and 4 are browser-free and need only `npm install`.
 
+### Everything at once
+
+To run both tracks back-to-back — Python first, then TypeScript — with a single summary
+at the end:
+
+```bash
+./run-all-tests.sh
+```
+
+It installs missing npm dependencies as it goes, typechecks each TypeScript phase before
+running it, and exits non-zero if any suite fails. Useful flags:
+
+```bash
+./run-all-tests.sh --quick
+```
+
+`--quick` skips the two browser-driven phases; `--python` and `--typescript` limit the run
+to one track. This is the local mirror of what CI does on every push.
+
+## Phase 5 — CI/CD
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs all six suites on every push and
+pull request to `main`, and on manual dispatch.
+
+- **Python track** runs first — phases 1, 2, and 4 in parallel.
+- **TypeScript track** runs after it, so the two phase-2 suites never drive SauceDemo
+  at the same time.
+- Each phase uploads its HTML report as a build artifact, retained for 30 days.
+- A final **All tests passed** check aggregates the six jobs into one status to require
+  on the branch.
+
+Because these suites depend on live external services (SauceDemo, JSONPlaceholder), CI
+retries failures twice before giving up, and a new push cancels any in-flight run on the
+same branch.
+
+Phase 3 is not in CI: it drives a non-headless Firefox, which needs a display the runners
+don't have.
+
 ## In progress
 
-- **Phase 5 — CI/CD:** running these suites in GitHub Actions on every push, with test reports published as artifacts.
+- **Phase 3 in CI:** running the Selenium suite headless so it can join the pipeline.
 
 ## Contact
 

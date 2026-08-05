@@ -3,7 +3,12 @@ import requests
 
 BASE_URL = "https://jsonplaceholder.typicode.com"
 
-@pytest.fixture
+# Session-scoped deliberately. pytest-base-url (pulled in by pytest-playwright,
+# which requirements.txt installs for phase 2) declares a session-scoped
+# base_url fixture and a session-scoped _verify_url that consumes it. Overriding
+# base_url at function scope raises ScopeMismatch and errors out every test in
+# this phase whenever both are installed in the same environment.
+@pytest.fixture(scope="session")
 def base_url():
     return BASE_URL
 
