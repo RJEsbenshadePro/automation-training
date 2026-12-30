@@ -11,21 +11,21 @@ test('add item and view cart', async ({ inventoryPage }) => {
   const cart = await inventoryPage.goToCart();
 
   // Verify it arrived in the cart
-  expect(await cart.getItemCount()).toBe(1);
+  await expect(cart.cartItems).toHaveCount(1);
   expect(await cart.getItemNames()).toContain(firstItemName);
 });
 
 test('cart is empty by default', async ({ inventoryPage }) => {
   const cart = await inventoryPage.goToCart();
-  expect(await cart.getItemCount()).toBe(0);
+  await expect(cart.cartItems).toHaveCount(0);
 });
 
 test('remove item from cart', async ({ inventoryPage }) => {
   await inventoryPage.addFirstItemToCart();
   const cart = await inventoryPage.goToCart();
-  expect(await cart.getItemCount()).toBe(1);
+  await expect(cart.cartItems).toHaveCount(1);
   await cart.removeFirstItem();
-  expect(await cart.getItemCount()).toBe(0);
+  await expect(cart.cartItems).toHaveCount(0);
 });
 
 test('add multiple items to cart', async ({ inventoryPage }) => {
@@ -34,7 +34,7 @@ test('add multiple items to cart', async ({ inventoryPage }) => {
   await inventoryPage.addToCartButtons.nth(1).click();
   expect(await inventoryPage.getCartCount()).toBe('2');
   const cart = await inventoryPage.goToCart();
-  expect(await cart.getItemCount()).toBe(2);
+  await expect(cart.cartItems).toHaveCount(2);
 });
 
 test('checkout button navigates', async ({ inventoryPage }) => {

@@ -28,7 +28,7 @@ test('inventory loads correctly', async ({ page }) => {
   await login.navigate();
   await login.login('standard_user', 'secret_sauce');
   const inventory = new InventoryPage(page);
-  expect(await inventory.getItemCount()).toBe(6);
+  await expect(inventory.inventoryItems).toHaveCount(6);
 });
 
 test('add item to cart', async ({ page }) => {

@@ -26,7 +26,7 @@ test('empty password shows error', async ({ loginPage }) => {
 
 // --- Inventory page tests ---
 test('inventory item count', async ({ inventoryPage }) => {
-  expect(await inventoryPage.getItemCount()).toBe(6);
+  await expect(inventoryPage.inventoryItems).toHaveCount(6);
 });
 
 test('add item to cart', async ({ inventoryPage }) => {
