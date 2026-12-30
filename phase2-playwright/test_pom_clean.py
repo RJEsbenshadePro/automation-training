@@ -1,3 +1,4 @@
+from playwright.sync_api import expect
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
 
@@ -20,7 +21,7 @@ def test_empty_password_shows_error(login_page: LoginPage):
 
 # --- Inventory page tests ---
 def test_inventory_item_count(inventory_page: InventoryPage):
-    assert inventory_page.get_item_count() == 6
+    expect(inventory_page.inventory_items).to_have_count(6)
 
 def test_add_item_to_cart(inventory_page: InventoryPage):
     inventory_page.add_first_item_to_cart()
