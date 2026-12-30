@@ -26,7 +26,7 @@ env:
 jobs:
   python:
     name: "Python: ${{ matrix.phase }}"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       # One failing phase shouldn't hide results for the others.
       fail-fast: false
@@ -86,7 +86,7 @@ jobs:
     # Runs after the Python track rather than alongside it, so the two phase-2
     # suites never drive SauceDemo concurrently.
     needs: python
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -142,7 +142,7 @@ jobs:
     name: All tests passed
     if: always()
     needs: [python, typescript]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Verify both tracks succeeded
         run: |
