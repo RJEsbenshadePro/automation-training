@@ -37,7 +37,7 @@ test('add item to cart', async ({ page }) => {
   await login.login('standard_user', 'secret_sauce');
   const inventory = new InventoryPage(page);
   await inventory.addFirstItemToCart();
-  expect(await inventory.getCartCount()).toBe('1');
+  await expect(inventory.cartBadge).toHaveText('1');
 });
 
 test('sort low to high', async ({ page }) => {
