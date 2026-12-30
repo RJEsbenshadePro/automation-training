@@ -31,7 +31,7 @@ test('inventory item count', async ({ inventoryPage }) => {
 
 test('add item to cart', async ({ inventoryPage }) => {
   await inventoryPage.addFirstItemToCart();
-  expect(await inventoryPage.getCartCount()).toBe('1');
+  await expect(inventoryPage.cartBadge).toHaveText('1');
 });
 
 test('sort low to high', async ({ inventoryPage }) => {

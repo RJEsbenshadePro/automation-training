@@ -32,7 +32,7 @@ test('add multiple items to cart', async ({ inventoryPage }) => {
   // Add first two items
   await inventoryPage.addToCartButtons.nth(0).click();
   await inventoryPage.addToCartButtons.nth(1).click();
-  expect(await inventoryPage.getCartCount()).toBe('2');
+  await expect(inventoryPage.cartBadge).toHaveText('2');
   const cart = await inventoryPage.goToCart();
   await expect(cart.cartItems).toHaveCount(2);
 });
